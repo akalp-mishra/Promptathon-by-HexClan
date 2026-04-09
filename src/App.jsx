@@ -29,7 +29,7 @@ const TIMELINE_EVENTS = [
 ];
 
 const FAQS = [
-  { q: "Who can participate?", a: "Promptathon is open to all students passionate about AI, Prompt Engineering, and building tools. Teams of up to 3 are allowed." },
+  { q: "Who can participate?", a: "Promptathon is open to all students passionate about AI, Prompt Engineering, and building tools. Teams of up exactly 2 members are allowed." },
   { q: "What tools am I allowed to use?", a: "You can use any LLM interface (ChatGPT, Claude, Gemini) and AI-assisted IDEs (Cursor, GitHub Copilot) to build your prototype." },
   { q: "Do I need coding experience?", a: "While an advantage, strong prompt engineering can bridge the gap. The focus is on leveraging AI to execute the best idea." },
   { q: "When will the themes be revealed?", a: "Exactly at T-Zero (14:00 IST on Event Day). You'll have exactly 3 hours to build your solution." }
@@ -344,7 +344,7 @@ const App = () => {
           <div className="w-full max-w-4xl mx-auto space-y-8 font-mono text-[var(--text-muted)] text-sm md:text-base leading-loose">
             <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="border-l-2 border-[var(--neon-magenta)] pl-6">
               <span className="text-white block mb-2 tracking-widest uppercase">01. Team Structure</span>
-              Teams must consist of 1 to 3 members. Cross-college teams are permitted. Each participant must register individually.
+              Teams must consist of exactly 2 members. Cross-college teams are  not permitted. Only the team leader needs to participate.
             </motion.div>
             <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="border-l-2 border-[var(--neon-magenta)] pl-6">
               <span className="text-white block mb-2 tracking-widest uppercase">02. Allowed Tooling</span>
