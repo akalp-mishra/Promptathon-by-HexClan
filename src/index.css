@@ -1,0 +1,227 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --neon-green: #00ffc8;
+  --neon-blue: #4488ff;
+  --neon-purple: #9d4edd;
+  --neon-magenta: #f72585;
+  --deep-bg: #030305;
+  --text-main: #ffffff;
+  --text-muted: #888899;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--deep-bg);
+  color: var(--text-main);
+  font-family: 'Inter', sans-serif;
+  overflow-x: hidden;
+  line-height: 1.6;
+  /* Hide default cursor for the custom cursor */
+  cursor: none;
+}
+
+h1, h2, h3, h4, .mono {
+  font-family: 'Space Mono', monospace;
+}
+
+/* Custom Cursor (Crosshair) */
+.custom-cursor {
+  position: fixed;
+  top: 0; left: 0;
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  border: 1px dashed var(--neon-green);
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: width 0.2s, height 0.2s, border-color 0.2s, background-color 0.2s;
+  mix-blend-mode: difference;
+}
+.custom-cursor::before, .custom-cursor::after {
+  content: '';
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--neon-green);
+  transition: width 0.2s, height 0.2s, background-color 0.2s;
+}
+.custom-cursor::before { width: 12px; height: 1px; }
+.custom-cursor::after { width: 1px; height: 12px; }
+
+.custom-cursor.hovering {
+  width: 60px; height: 60px;
+  border: 1px solid var(--neon-magenta);
+  background-color: rgba(247, 37, 133, 0.15);
+  animation: pulseHover 2s ease-in-out infinite alternate;
+}
+.custom-cursor.hovering::before, .custom-cursor.hovering::after {
+  background: var(--neon-magenta);
+  width: 20px;
+}
+.custom-cursor.hovering::after {
+  height: 20px; width: 1px;
+}
+
+@keyframes pulseHover {
+  0% { opacity: 0.8; box-shadow: 0 0 10px rgba(247, 37, 133, 0.4); }
+  100% { opacity: 1; box-shadow: 0 0 20px rgba(247, 37, 133, 0.8); }
+}
+
+.cursor-dot {
+  position: fixed;
+  top: 0; left: 0;
+  width: 6px; height: 6px;
+  background-color: var(--neon-green);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 10000;
+  transform: translate(-50%, -50%);
+  transition: background-color 0.2s;
+  mix-blend-mode: difference;
+}
+.hovering ~ .cursor-dot {
+  background-color: var(--neon-magenta);
+}
+
+/* Ensure links still show pointer but we hijack it */
+a, button {
+  cursor: none;
+}
+
+/* Smooth Cosmic Background */
+.bg-cosmic {
+  position: fixed;
+  top: -50%; left: -50%; right: -50%; bottom: -50%;
+  width: 200%; height: 200%;
+  z-index: -2;
+  background: radial-gradient(circle at 50% 50%, rgba(157, 78, 221, 0.15) 0%, rgba(68, 136, 255, 0.1) 30%, rgba(0, 255, 200, 0.05) 50%, var(--deep-bg) 70%);
+  animation: cosmicRotate 30s linear infinite, hueShift 20s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes cosmicRotate {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes hueShift {
+  0% { filter: hue-rotate(0deg); }
+  100% { filter: hue-rotate(60deg); }
+}
+
+.grid-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-image: 
+    linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+  background-size: 50px 50px;
+  z-index: -1;
+  pointer-events: none;
+  mask-image: radial-gradient(circle at center, black 40%, transparent 100%);
+  -webkit-mask-image: radial-gradient(circle at center, black 40%, transparent 100%);
+}
+
+/* Utils */
+.section {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  position: relative;
+  z-index: 10;
+}
+
+/* HUD Text Styles */
+.hud-text {
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--neon-green);
+  text-shadow: 0 0 10px rgba(0, 255, 200, 0.3);
+}
+
+.glitch {
+  position: relative;
+}
+
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--deep-bg);
+}
+
+.glitch::before {
+  left: 2px;
+  text-shadow: -1px 0 var(--neon-magenta);
+  clip: rect(24px, 550px, 90px, 0);
+  animation: glitch-anim-2 3s infinite linear alternate-reverse;
+}
+
+.glitch::after {
+  left: -2px;
+  text-shadow: -1px 0 var(--neon-blue);
+  clip: rect(85px, 550px, 140px, 0);
+  animation: glitch-anim 2.5s infinite linear alternate-reverse;
+}
+
+@keyframes glitch-anim {
+  0% { clip: rect(78px, 9999px, 86px, 0); }
+  20% { clip: rect(13px, 9999px, 99px, 0); }
+  40% { clip: rect(51px, 9999px, 12px, 0); }
+  60% { clip: rect(32px, 9999px, 58px, 0); }
+  80% { clip: rect(84px, 9999px, 8px, 0); }
+  100% { clip: rect(15px, 9999px, 63px, 0); }
+}
+
+@keyframes glitch-anim-2 {
+  0% { clip: rect(6px, 9999px, 94px, 0); }
+  20% { clip: rect(26px, 9999px, 52px, 0); }
+  40% { clip: rect(82px, 9999px, 16px, 0); }
+  60% { clip: rect(14px, 9999px, 84px, 0); }
+  80% { clip: rect(44px, 9999px, 35px, 0); }
+  100% { clip: rect(98px, 9999px, 72px, 0); }
+}
+
+/* Timeline specific line */
+.timeline-stem {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: linear-gradient(to bottom, transparent, var(--neon-green), var(--neon-blue), transparent);
+  transform: translateX(-50%);
+  opacity: 0.5;
+}
+
+/* Remove default scrollbar to stay immersive */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--deep-bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--text-muted);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--neon-blue);
+}
+
+spline-viewer {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+}
