@@ -35,8 +35,7 @@ const TIMELINE_EVENTS = [
   { time: "15:00 IST", title: "FIRST EVALUATION", desc: "Checking approach and workflow. Mentors review your strategy.", side: "left" },
   { time: "16:00 IST", title: "SUPPORT & REVIEW", desc: "Second evaluation round. Assistance with frontend, backend, or AI integrations.", side: "right" },
   { time: "17:00 IST", title: "SUBMISSION WINDOW", desc: "15-minute window opens to submit projects via the official form.", side: "left" },
-  { time: "17:00 - 18:00 IST", title: "FINAL EVALUATION", desc: "Judges test prototypes, calculate scores based on 6 criteria.", side: "right" },
-  { time: "18:00 IST", title: "RESULTS & PRIZES", desc: "Winners announced and prizes distributed.", side: "left" }
+  { time: "17:00 - 18:00 IST", title: "FINAL EVALUATION", desc: "Judges test prototypes, calculate scores based on 6 criteria.", side: "right" }
 ];
 
 const FAQS = [
@@ -720,11 +719,11 @@ const App = () => {
               <div className="absolute bottom-0 left-0 w-0 h-[1px] bg-gradient-to-r from-white/50 to-transparent transition-all duration-[1s] group-hover:w-full"></div>
               <div>
                 <span className="font-mono text-white/50 text-xs md:text-sm tracking-[0.3em] block mb-2 uppercase">03 / SPECIAL</span>
-                <h3 className="text-xl sm:text-2xl md:text-4xl font-black uppercase tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-white to-[var(--text-muted)]">RECOGNITION</h3>
+                <h3 className="text-xl sm:text-2xl md:text-4xl font-black uppercase tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-white to-[var(--text-muted)]">SECOND RUNNER UP</h3>
               </div>
               <div className="text-left md:text-right flex-shrink-0">
                 <span className="font-mono text-[var(--text-muted)] text-xs md:text-base leading-relaxed max-w-[200px] block opacity-80 uppercase tracking-widest">
-                  Special Awards<br />Goodies<br />Honorary Mentions
+                  Cash Prize<br />Certificate<br />Goodies
                 </span>
               </div>
             </motion.div>
