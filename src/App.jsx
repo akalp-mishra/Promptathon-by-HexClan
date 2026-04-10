@@ -1,14 +1,25 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Lock, Code, Layout, TrendingUp, MonitorSmartphone, Lightbulb, Hexagon, TerminalSquare, ChevronLeft, ChevronRight, ArrowUpRight } from 'lucide-react';
+import { Lock, Code, Layout, TrendingUp, MonitorSmartphone, Lightbulb, Hexagon, TerminalSquare, ChevronLeft, ChevronRight, ArrowUpRight, Menu, X, Linkedin, Instagram } from 'lucide-react';
 
 const JUDGING_CRITERIA = [
-  { title: "WORKING PROTOTYPE", desc: "Does the solution function as intended? Is there a demonstrable, working prototype?", marks: 5, icon: <MonitorSmartphone size={32} /> },
-  { title: "TECHNICAL IMPLEMENTATION", desc: "Quality of code, architecture, and effective use of AI tools in the stack.", marks: 5, icon: <Code size={32} /> },
-  { title: "UI/UX", desc: "User interface design, seamless interaction, and overall user experience.", marks: 5, icon: <Layout size={32} /> },
-  { title: "SCALABILITY", desc: "Can the solution handle growth and be extended with new features efficiently?", marks: 5, icon: <TrendingUp size={32} /> },
-  { title: "BUSINESS MODEL / FEASIBILITY", desc: "Is the solution practical in a real-world scenario? Does it have a viable use case?", marks: 5, icon: <Hexagon size={32} /> },
-  { title: "CREATIVITY", desc: "Originality of the idea and creative approaches to problem-solving.", marks: 5, icon: <Lightbulb size={32} /> }
+  { title: "WORKING PROTOTYPE", desc: "Does the solution function as intended? Is there a demonstrable, working prototype?", marks: 10, icon: <MonitorSmartphone size={32} /> },
+  { title: "TECHNICAL IMPLEMENTATION", desc: "Quality of code, architecture, and effective use of AI tools in the stack.", marks: 10, icon: <Code size={32} /> },
+  { title: "UI/UX", desc: "User interface design, seamless interaction, and overall user experience.", marks: 10, icon: <Layout size={32} /> },
+  { title: "SCALABILITY", desc: "Can the solution handle growth and be extended with new features efficiently?", marks: 10, icon: <TrendingUp size={32} /> },
+  { title: "CREATIVITY", desc: "Originality of the idea and creative approaches to problem-solving.", marks: 10, icon: <Lightbulb size={32} /> }
+];
+
+const RULES = [
+  { title: "REPORTING TIME", desc: "1:30 PM in your allotted lab. No entry after 2:00 PM sharp (No exceptions)." },
+  { title: "ATTENDANCE", desc: "Both teammates must be present throughout. Mandatory during evaluations at 3:00 PM & 4:00 PM." },
+  { title: "LAPTOP REQUIREMENT", desc: "At least one teammate must bring a laptop. If not possible, inform the event head beforehand." },
+  { title: "PC ALLOTTED TEAMS", desc: "Team leader must log out of all accounts & clear cookies after the event. Report by 1:40 PM for setup." },
+  { title: "CODE OF CONDUCT", desc: "Maintain discipline. Misconduct = Immediate disqualification." },
+  { title: "TECHNICAL REQUIREMENTS", desc: "At least one member must have Git Bash + GitHub ready. Teams should know how to push code & deploy." },
+  { title: "TASK", desc: "Build a web-based solution on the spot using prompt engineering." },
+  { title: "SUBMISSION", desc: "Around 5:00 PM: Push code to GitHub, deploy project, and submit link via Google Form. No deadline extensions." },
+  { title: "GENERAL ADVICE", desc: "Focus on teamwork & time management. Resources on website are optional." }
 ];
 
 const THEMES = [
@@ -19,7 +30,7 @@ const THEMES = [
 ];
 
 const TIMELINE_EVENTS = [
-  { time: "14:00 IST", title: "BRIEFING SESSION", desc: "Introduction to prompt engineering fundamentals, rules walkthrough.", side: "left" },
+  { time: "13:30 IST", title: "BRIEFING SESSION", desc: "Introduction to prompt engineering fundamentals, rules walkthrough.", side: "left" },
   { time: "14:00 IST", title: "EVENT KICKOFF", desc: "Problem statements revealed. The clock starts — build and iterate.", side: "right" },
   { time: "15:00 IST", title: "FIRST EVALUATION", desc: "Checking approach and workflow. Mentors review your strategy.", side: "left" },
   { time: "16:00 IST", title: "SUPPORT & REVIEW", desc: "Second evaluation round. Assistance with frontend, backend, or AI integrations.", side: "right" },
@@ -32,15 +43,31 @@ const FAQS = [
   { q: "Who can participate?", a: "Promptathon is open to all students passionate about AI, Prompt Engineering, and building tools. Teams of up exactly 2 members are allowed." },
   { q: "What tools am I allowed to use?", a: "You can use any LLM interface (ChatGPT, Claude, Gemini) and AI-assisted IDEs (Cursor, GitHub Copilot) to build your prototype." },
   { q: "Do I need coding experience?", a: "While an advantage, strong prompt engineering can bridge the gap. The focus is on leveraging AI to execute the best idea." },
-  { q: "When will the themes be revealed?", a: "Exactly at T-Zero (14:00 IST on Event Day). You'll have exactly 3 hours to build your solution." }
+  { q: "When will the themes be revealed?", a: "Exactly at T-Zero (14:00 IST on Event Day). You'll have exactly 3 hours to build your solution." },
+  { q: "What if I don't have a laptop?", a: "One teammate must bring a laptop. If not possible, inform the event head beforehand as limited PCs are available." },
+  { q: "Is the resource section mandatory?", a: "No, the resources provided on the website are optional and for your assistance." }
+];
+
+const RESOURCES = [
+  { title: "PROMPT ENGINEERING 101", desc: "Master the art of talking to machines. A comprehensive guide to effective prompting.", link: "https://youtu.be/TkPUVPNvVbQ?si=GVyqiizqIBysbOIs", type: "video" },
+  { title: "VERCEL DEPLOYMENT", desc: "How to deploy your GitHub repository to Vercel in seconds.", link: "https://youtu.be/E8xaV6fiTaA?si=9YmkOofVsrO4YpJH", type: "video" },
+  { title: "GITHUB WORKFLOW", desc: "Learn how to push your local code to a GitHub repository properly.", link: "https://youtu.be/vpRkAoCqX3o?si=Qo-IaQMpt84FAjUx", type: "video" },
+  { title: "GITHUB MARKETPLACE", desc: "Explore thousands of apps and actions to supercharge your workflow.", link: "https://github.com/marketplace", type: "link" },
+  { title: "BOTPRESS CLOUD", desc: "Build and deploy powerful AI chatbots with a low-code interface.", link: "https://botpress.com/", type: "link" }
 ];
 
 // Custom Cursor Component
 const CustomCursor = ({ mousePosition }) => {
   const [isHovering, setIsHovering] = useState(false);
+  const [isTouchDevice, setIsTouchDevice] = useState(false);
 
   useEffect(() => {
-    // Check if hovering over clickable elements
+    // Check if touch device
+    if (window.matchMedia("(pointer: coarse)").matches) {
+      setIsTouchDevice(true);
+      return;
+    }
+
     const handleMouseOver = (e) => {
       if (e.target.tagName.toLowerCase() === 'a' || e.target.tagName.toLowerCase() === 'button' || e.target.closest('a') || e.target.closest('button')) {
         setIsHovering(true);
@@ -51,21 +78,27 @@ const CustomCursor = ({ mousePosition }) => {
 
     document.documentElement.style.cursor = 'none';
     window.addEventListener('mouseover', handleMouseOver);
-    return () => window.removeEventListener('mouseover', handleMouseOver);
+    return () => {
+      window.removeEventListener('mouseover', handleMouseOver);
+      document.documentElement.style.cursor = 'auto';
+    };
   }, []);
 
+  if (isTouchDevice) return null;
+
   return (
-    <>
-      <motion.div
-        className={`custom-cursor ${isHovering ? 'hovering' : ''}`}
-        animate={{ x: mousePosition.x, y: mousePosition.y }}
-        transition={{ type: "tween", ease: "backOut", duration: 0.15 }}
-      />
-      <div
-        className={`cursor-dot ${isHovering ? 'hovering' : ''}`}
-        style={{ left: mousePosition.x, top: mousePosition.y }}
-      />
-    </>
+    <motion.div
+      className={`custom-cursor-container ${isHovering ? 'hovering' : ''}`}
+      animate={{ x: mousePosition.x, y: mousePosition.y }}
+      transition={{ type: "tween", ease: "backOut", duration: 0.15 }}
+    >
+      <div className="cursor-ring" />
+      <div className="cursor-dot" />
+      <div className="cursor-bracket bracket-tl" />
+      <div className="cursor-bracket bracket-tr" />
+      <div className="cursor-bracket bracket-bl" />
+      <div className="cursor-bracket bracket-br" />
+    </motion.div>
   );
 };
 
@@ -74,7 +107,10 @@ const CustomCursor = ({ mousePosition }) => {
 const App = () => {
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   const [isLaunched, setIsLaunched] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [judgingIndex, setJudgingIndex] = useState(0);
+  const [rulesIndex, setRulesIndex] = useState(0);
+  const [faqIndex, setFaqIndex] = useState(0);
   const [userInteractedJudging, setUserInteractedJudging] = useState(false);
   const [mousePosition, setMousePosition] = useState({ x: window.innerWidth / 2, y: window.innerHeight / 2 });
 
@@ -127,6 +163,22 @@ const App = () => {
     setJudgingIndex((prev) => (prev - 1 + JUDGING_CRITERIA.length) % JUDGING_CRITERIA.length);
   };
 
+  const nextRules = () => {
+    setRulesIndex((prev) => (prev + 4 >= RULES.length ? 0 : prev + 4));
+  };
+
+  const prevRules = () => {
+    setRulesIndex((prev) => (prev - 4 < 0 ? Math.floor((RULES.length - 1) / 4) * 4 : prev - 4));
+  };
+
+  const nextFaq = () => {
+    setFaqIndex((prev) => (prev + 4 >= FAQS.length ? 0 : prev + 4));
+  };
+
+  const prevFaq = () => {
+    setFaqIndex((prev) => (prev - 4 < 0 ? Math.floor((FAQS.length - 1) / 4) * 4 : prev - 4));
+  };
+
   return (
     <div className="min-h-screen relative overflow-x-hidden selection:bg-[var(--neon-green)] selection:text-black">
       <CustomCursor mousePosition={mousePosition} />
@@ -141,28 +193,86 @@ const App = () => {
       </div>
 
       {/* Navigation */}
-      <nav className="fixed top-0 w-full z-50 p-6 flex justify-between items-center mix-blend-difference bg-gradient-to-b from-black/80 to-transparent">
-        <motion.div
-          initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1 }}
-          className="nav-logo flex items-center text-[var(--neon-green)]"
-        >
-          <TerminalSquare className="mr-3" size={24} />
-          <span className="tracking-[0.3em] font-bold">PROMPTATHON</span>
-        </motion.div>
-        <motion.div
-          initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.2 }}
-          className="hidden md:flex gap-8 font-mono text-xs tracking-widest uppercase"
-        >
-          {['timeline', 'themes', 'judging', 'rules', 'faq'].map(item => (
-            <a key={item} href={`#${item}`} className="hover:text-[var(--neon-green)] transition-colors relative group">
-              {item}
-              <span className="absolute -bottom-2 left-0 w-0 h-[1px] bg-[var(--neon-green)] transition-all group-hover:w-full"></span>
+      <nav className={`fixed top-0 w-full z-[100] transition-all duration-300 ${isMenuOpen ? 'bg-black h-screen' : 'bg-black/60 backdrop-blur-md md:bg-transparent md:backdrop-blur-none'} border-b border-white/5 md:border-none`}>
+        <div className="max-w-7xl mx-auto p-4 md:p-6 flex justify-between items-center mix-blend-difference">
+          <motion.div
+            initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1 }}
+            className="nav-logo flex items-center text-[var(--neon-green)] z-[101]"
+          >
+            <TerminalSquare className="mr-2 md:mr-3" size={20} />
+            <span className="tracking-[0.2em] md:tracking-[0.3em] font-bold text-sm md:text-base">PROMPTATHON</span>
+          </motion.div>
+
+          {/* Mobile Menu Toggle */}
+          <div className="md:hidden z-[101]">
+            <button
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+              className="text-[var(--neon-green)] p-2 focus:outline-none"
+            >
+              {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+          </div>
+
+          {/* Desktop Navigation */}
+          <motion.div
+            initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.2 }}
+            className="md:flex gap-8 font-mono text-xs tracking-widest uppercase items-center"
+          >
+            <div className="hidden md:flex items-center gap-8 bg-black/60 border border-[var(--neon-green)]/20 px-10 py-4 rounded-none backdrop-blur-2xl shadow-[0_0_30px_rgba(0,0,0,0.8)] relative group">
+              <div className="absolute top-0 left-0 w-2 h-2 border-t border-l border-[var(--neon-green)]"></div>
+              <div className="absolute bottom-0 right-0 w-2 h-2 border-b border-r border-[var(--neon-green)]"></div>
+              {['timeline', 'themes', 'judging', 'resources', 'faq'].map(item => (
+                <a key={item} href={`#${item}`} className="hover:text-[var(--neon-green)] transition-all duration-300 relative group/link">
+                  {item}
+                  <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-[var(--neon-green)] transition-all group-hover/link:w-full"></span>
+                </a>
+              ))}
+            </div>
+            <a href="https://antraal-4-0.vercel.app/" target="_blank" rel="noreferrer" className="hidden md:flex text-[var(--neon-magenta)] items-center hover:text-white transition-all border border-[var(--neon-magenta)]/50 px-8 py-3 rounded-none hover:bg-[var(--neon-magenta)]/10 backdrop-blur-md relative overflow-hidden group">
+              <span className="absolute inset-0 bg-[var(--neon-magenta)]/5 -translate-x-full group-hover:translate-x-0 transition-transform duration-300"></span>
+              <span className="relative z-10 flex items-center">MAIN FEST <ArrowUpRight size={14} className="ml-2" /></span>
             </a>
-          ))}
-          <a href="https://antraal-4-0.vercel.app/" target="_blank" rel="noreferrer" className="text-[var(--neon-magenta)] flex items-center hover:text-white transition-colors">
-            MAIN FEST <ArrowUpRight size={14} className="ml-1" />
-          </a>
-        </motion.div>
+          </motion.div>
+        </div>
+
+        {/* Mobile Navigation Menu */}
+        <AnimatePresence>
+          {isMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              className="fixed inset-0 bg-black z-[100] flex flex-col items-center justify-center gap-8 md:hidden"
+            >
+              <div className="flex flex-col items-center gap-10">
+                {['timeline', 'themes', 'judging', 'resources', 'faq'].map((item, idx) => (
+                  <motion.a
+                    key={item}
+                    href={`#${item}`}
+                    onClick={() => setIsMenuOpen(false)}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: idx * 0.1 }}
+                    className="text-2xl font-mono tracking-[0.3em] uppercase text-white hover:text-[var(--neon-green)]"
+                  >
+                    {item}
+                  </motion.a>
+                ))}
+                <motion.a
+                  href="https://antraal-4-0.vercel.app/"
+                  target="_blank"
+                  rel="noreferrer"
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.6 }}
+                  className="text-xl font-mono tracking-[0.2em] uppercase text-[var(--neon-magenta)] flex items-center border border-[var(--neon-magenta)] px-6 py-2"
+                >
+                  MAIN FEST <ArrowUpRight size={18} className="ml-2" />
+                </motion.a>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </nav>
 
       {/* Main Content inside a relative wrapper to sit above Spline */}
@@ -184,20 +294,32 @@ const App = () => {
               className="hud-text text-sm mb-6 flex items-center gap-2"
             >
               <span className="w-2 h-2 bg-[var(--neon-magenta)] inline-block animate-pulse"></span>
-              [ SYSTEM OPERATION INITIALIZED ]
+              [system operation initialized]
             </motion.p>
 
-            <h1 className="text-6xl md:text-[8rem] font-black tracking-[0.2em] uppercase leading-none mb-4 glitch mix-blend-screen drop-shadow-2xl" data-text="PROMPTATHON">
+            <h1 className="text-4xl sm:text-6xl md:text-[8rem] font-black tracking-[0.1em] md:tracking-[0.2em] uppercase leading-tight md:leading-none mb-4 glitch mix-blend-screen drop-shadow-2xl px-4" data-text="PROMPTATHON">
               PROMPTATHON
             </h1>
 
-            <p className="text-xl md:text-2xl font-mono text-white tracking-[0.4em] mb-16 uppercase drop-shadow-md">
-              THE AI <span className="text-[var(--neon-green)] drop-shadow-[0_0_10px_rgba(0,255,200,0.8)]">FRONTIER</span>
+            <p className="text-[10px] sm:text-sm md:text-2xl font-mono text-white tracking-[0.1em] sm:tracking-[0.2em] md:tracking-[0.4em] mb-12 md:mb-16 uppercase drop-shadow-md px-6 flex flex-col md:flex-row items-center justify-center gap-6 md:gap-12">
+              <span>THE AI <span className="text-[var(--neon-green)] drop-shadow-[0_0_10px_rgba(0,255,200,0.8)]">FRONTIER</span></span>
+              <motion.div
+                initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1.8 }}
+                className="flex items-center gap-6 border-l border-white/20 pl-10 h-16 md:h-20 lg:h-24"
+              >
+                <span className="text-[var(--text-muted)] font-mono text-[10px] uppercase tracking-[0.3em] opacity-60 hidden md:block">Sponsored By</span>
+                <img
+                  src="/white osen logo.png"
+                  alt="OSEN"
+                  className="h-16 md:h-20 lg:h-28 object-contain opacity-90 hover:opacity-100 transition-all duration-300 cursor-pointer drop-shadow-[0_0_15px_rgba(255,255,255,0.2)]"
+                  title="OSEN - Official Sponsor"
+                />
+              </motion.div>
             </p>
 
             <motion.div
               initial={{ y: 50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 1, duration: 1 }}
-              className="flex justify-center items-center gap-4 md:gap-8 w-full max-w-3xl border border-white/10 p-8 rounded-none backdrop-blur-sm relative"
+              className="flex justify-center items-center gap-2 sm:gap-4 md:gap-8 w-[92%] sm:w-[95%] max-w-3xl border border-white/10 p-4 sm:p-6 md:p-8 rounded-none backdrop-blur-sm relative"
             >
               <div className="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-[var(--neon-green)]"></div>
               <div className="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-[var(--neon-green)]"></div>
@@ -205,14 +327,14 @@ const App = () => {
               <div className="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-[var(--neon-green)]"></div>
 
               {Object.entries(timeLeft).map(([unit, value], idx) => (
-                <div key={unit} className="flex flex-col items-center relative group">
-                  <div className="text-5xl md:text-7xl font-mono text-white drop-shadow-[0_0_15px_rgba(255,255,255,0.5)]">
+                <div key={unit} className="flex flex-col items-center relative group min-w-[50px] sm:min-w-[80px]">
+                  <div className="text-2xl sm:text-5xl md:text-7xl font-mono text-white drop-shadow-[0_0_15px_rgba(255,255,255,0.5)]">
                     {String(value).padStart(2, '0')}
                   </div>
-                  <div className="absolute -bottom-8 text-xs font-mono tracking-widest text-[var(--neon-blue)] uppercase">
+                  <div className="mt-2 text-[8px] sm:text-[10px] md:text-xs font-mono tracking-[0.1em] md:tracking-widest text-[var(--neon-blue)] uppercase">
                     {unit}
                   </div>
-                  {idx < 3 && <div className="absolute -right-6 top-1/2 -translate-y-1/2 text-h4 font-mono opacity-30 hidden md:block text-white">:</div>}
+                  {idx < 3 && <div className="absolute -right-2 sm:-right-4 md:-right-6 top-[30%] -translate-y-1/2 text-lg sm:text-4xl font-mono opacity-30 text-white">:</div>}
                 </div>
               ))}
             </motion.div>
@@ -228,6 +350,7 @@ const App = () => {
               REGISTER SUBSYSTEM
             </motion.a>
 
+
           </motion.div>
         </section>
 
@@ -240,8 +363,8 @@ const App = () => {
             EVENT <span className="text-[var(--neon-green)]">TIMELINE</span>
           </motion.h2>
 
-          <div className="relative w-full max-w-5xl mx-auto px-4">
-            <div className="timeline-stem"></div>
+          <div className="relative w-full max-w-5xl mx-auto px-6">
+            <div className="timeline-stem md:left-1/2 left-4"></div>
 
             {TIMELINE_EVENTS.map((item, index) => (
               <motion.div
@@ -250,18 +373,18 @@ const App = () => {
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true, margin: "-100px" }}
                 transition={{ duration: 0.8, ease: "easeOut" }}
-                className={`relative flex w-full my-16 ${item.side === 'left' ? 'justify-start' : 'justify-end'}`}
+                className={`relative flex w-full my-12 md:my-16 ${item.side === 'left' ? 'md:justify-start' : 'md:justify-end'} justify-start ml-8 md:ml-0`}
               >
-                {/* Connection line to stem */}
-                <div className={`absolute top-1/2 -translate-y-1/2 w-[calc(50%-2rem)] h-[1px] bg-gradient-to-${item.side === 'left' ? 'r' : 'l'} from-transparent to-[var(--neon-blue)] opacity-50 ${item.side === 'left' ? 'right-[50%]' : 'left-[50%]'}`}></div>
+                {/* Connection line to stem (desktop only) */}
+                <div className={`hidden md:block absolute top-1/2 -translate-y-1/2 w-[calc(50%-2rem)] h-[1px] bg-gradient-to-${item.side === 'left' ? 'r' : 'l'} from-transparent to-[var(--neon-blue)] opacity-50 ${item.side === 'left' ? 'right-[50%]' : 'left-[50%]'}`}></div>
 
                 {/* Glowing Dot on stem */}
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3 h-3 bg-[var(--neon-green)] rounded-full shadow-[0_0_15px_rgba(0,255,200,0.8)] z-10"></div>
+                <div className="absolute top-1/2 md:left-1/2 left-[-2rem] md:-translate-x-1/2 -translate-y-1/2 w-3 h-3 bg-[var(--neon-green)] rounded-full shadow-[0_0_15px_rgba(0,255,200,0.8)] z-10"></div>
 
-                <div className={`w-full md:w-[45%] ${item.side === 'left' ? 'text-right pr-8' : 'text-left pl-8'}`}>
-                  <span className="font-mono text-[var(--neon-blue)] tracking-widest text-sm mb-2 block drop-shadow-[0_0_8px_rgba(68,136,255,0.5)]">{item.time}</span>
-                  <h3 className="text-2xl font-bold tracking-wider uppercase mb-3 text-white">{item.title}</h3>
-                  <p className="text-[var(--text-muted)] font-light leading-relaxed">{item.desc}</p>
+                <div className={`w-full md:w-[45%] ${item.side === 'left' ? 'md:text-right md:pr-8' : 'md:text-left md:pl-8'} text-left`}>
+                  <span className="font-mono text-[var(--neon-blue)] tracking-widest text-xs md:text-sm mb-2 block drop-shadow-[0_0_8px_rgba(68,136,255,0.5)]">{item.time}</span>
+                  <h3 className="text-xl md:text-2xl font-bold tracking-wider uppercase mb-2 md:mb-3 text-white">{item.title}</h3>
+                  <p className="text-sm md:text-base text-[var(--text-muted)] font-light leading-relaxed">{item.desc}</p>
                 </div>
               </motion.div>
             ))}
@@ -280,13 +403,9 @@ const App = () => {
             JUDGING <span className="text-[var(--neon-blue)]">CRITERIA</span>
           </motion.h2>
 
-          <div className="w-full max-w-5xl mx-auto flex items-center justify-between min-h-[300px] relative z-10 px-4">
+          <div className="w-full max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between min-h-[300px] relative z-10 px-4 gap-8 md:gap-0">
 
-            <button onClick={prevCriteria} className="p-4 border border-[var(--text-muted)] rounded-full hover:border-[var(--neon-blue)] hover:text-[var(--neon-blue)] transition-colors">
-              <ChevronLeft size={32} />
-            </button>
-
-            <div className="flex-1 px-8 text-center">
+            <div className="flex-1 px-4 md:px-8 text-center order-1 md:order-2">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={judgingIndex}
@@ -296,25 +415,30 @@ const App = () => {
                   transition={{ duration: 0.4 }}
                   className="flex flex-col items-center w-full"
                 >
-                  <div className="text-[var(--neon-green)] mb-8 drop-shadow-[0_0_15px_rgba(0,255,200,0.6)]">
-                    {JUDGING_CRITERIA[judgingIndex].icon}
+                  <div className="text-[var(--neon-green)] mb-6 md:mb-8 drop-shadow-[0_0_15px_rgba(0,255,200,0.6)]">
+                    {React.cloneElement(JUDGING_CRITERIA[judgingIndex].icon, { size: window.innerWidth < 768 ? 48 : 64 })}
                   </div>
-                  <h3 className="text-3xl md:text-5xl font-black uppercase tracking-[0.1em] mb-6 drop-shadow-lg text-transparent bg-clip-text bg-gradient-to-br from-white to-[var(--text-muted)]">
+                  <h3 className="text-2xl sm:text-3xl md:text-5xl font-black uppercase tracking-[0.05em] md:tracking-[0.1em] mb-4 md:mb-6 drop-shadow-lg text-transparent bg-clip-text bg-gradient-to-br from-white to-[var(--text-muted)] leading-tight">
                     {JUDGING_CRITERIA[judgingIndex].title}
                   </h3>
-                  <p className="text-xl text-[var(--text-muted)] font-light max-w-2xl leading-relaxed mb-8">
+                  <p className="text-base md:text-xl text-[var(--text-muted)] font-light max-w-2xl leading-relaxed mb-6 md:mb-8">
                     {JUDGING_CRITERIA[judgingIndex].desc}
                   </p>
-                  <div className="inline-block font-mono text-[var(--neon-blue)] tracking-[0.2em] border border-[var(--neon-blue)] px-6 py-2 shadow-[0_0_15px_rgba(68,136,255,0.2)] bg-black/50">
+                  <div className="inline-block font-mono text-xs md:text-sm text-[var(--neon-blue)] tracking-[0.1em] md:tracking-[0.2em] border border-[var(--neon-blue)] px-4 md:px-6 py-2 shadow-[0_0_15px_rgba(68,136,255,0.2)] bg-black/50">
                     WEIGHT: {JUDGING_CRITERIA[judgingIndex].marks} MARKS
                   </div>
                 </motion.div>
               </AnimatePresence>
             </div>
 
-            <button onClick={nextCriteria} className="p-4 border border-[var(--text-muted)] rounded-full hover:border-[var(--neon-blue)] hover:text-[var(--neon-blue)] transition-colors">
-              <ChevronRight size={32} />
-            </button>
+            <div className="flex gap-12 md:gap-0 w-full md:w-auto justify-center md:contents order-2 md:order-1">
+              <button onClick={prevCriteria} className="p-3 md:p-4 border border-[var(--text-muted)] rounded-full hover:border-[var(--neon-blue)] hover:text-[var(--neon-blue)] transition-colors md:mr-4">
+                <ChevronLeft size={24} className="md:w-8 md:h-8" />
+              </button>
+              <button onClick={nextCriteria} className="p-3 md:p-4 border border-[var(--text-muted)] rounded-full hover:border-[var(--neon-blue)] hover:text-[var(--neon-blue)] transition-colors md:ml-4 order-3">
+                <ChevronRight size={24} className="md:w-8 md:h-8" />
+              </button>
+            </div>
 
           </div>
 
@@ -341,23 +465,37 @@ const App = () => {
             RULES & <span className="text-[var(--neon-magenta)]">DIRECTIVES</span>
           </motion.h2>
 
-          <div className="w-full max-w-4xl mx-auto space-y-8 font-mono text-[var(--text-muted)] text-sm md:text-base leading-loose">
-            <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="border-l-2 border-[var(--neon-magenta)] pl-6">
-              <span className="text-white block mb-2 tracking-widest uppercase">01. Team Structure</span>
-              Teams must consist of exactly 2 members. Cross-college teams are  not permitted. Only the team leader needs to participate.
-            </motion.div>
-            <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="border-l-2 border-[var(--neon-magenta)] pl-6">
-              <span className="text-white block mb-2 tracking-widest uppercase">02. Allowed Tooling</span>
-              Participants are highly encouraged to use LLMs (ChatGPT, Claude, Gemini etc) and AI-assisted editors. However, the final prototype must be cohesive and working.
-            </motion.div>
-            <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="border-l-2 border-[var(--neon-magenta)] pl-6">
-              <span className="text-white block mb-2 tracking-widest uppercase">03. Code of Conduct</span>
-              Plagiarism (copying a repository directly without understanding/modifying it for the prompt) is strictly prohibited. AI assistance is allowed, blind copying is not.
-            </motion.div>
-            <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="border-l-2 border-[var(--neon-magenta)] pl-6">
-              <span className="text-white block mb-2 tracking-widest uppercase">04. Submission Protocol</span>
-              Projects must be submitted via the official Google Form provided during the 15-minute submission window. Late submissions will face an immediate point penalty.
-            </motion.div>
+          <div className="w-full max-w-6xl mx-auto px-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 min-h-[400px]">
+              <AnimatePresence mode="wait">
+                {RULES.slice(rulesIndex, rulesIndex + 4).map((rule, idx) => (
+                  <motion.div
+                    key={rulesIndex + idx}
+                    initial={{ opacity: 0, x: idx % 2 === 0 ? -20 : 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: idx % 2 === 0 ? 20 : -20 }}
+                    transition={{ duration: 0.3, delay: idx * 0.05 }}
+                    className="border-l-2 border-[var(--neon-magenta)] pl-6 py-4 bg-white/5 backdrop-blur-sm group hover:bg-[var(--neon-magenta)]/5 transition-all"
+                  >
+                    <span className="text-white block mb-2 tracking-widest uppercase font-mono text-sm group-hover:text-[var(--neon-magenta)] transition-colors">
+                      {String(rulesIndex + idx + 1).padStart(2, '0')}. {rule.title}
+                    </span>
+                    <p className="font-mono text-[var(--text-muted)] text-sm leading-relaxed">
+                      {rule.desc}
+                    </p>
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            </div>
+
+            <div className="flex justify-center gap-8 mt-16">
+              <button onClick={prevRules} className="p-3 border border-white/10 rounded-full hover:border-[var(--neon-magenta)] hover:text-[var(--neon-magenta)] transition-colors">
+                <ChevronLeft size={24} />
+              </button>
+              <button onClick={nextRules} className="p-3 border border-white/10 rounded-full hover:border-[var(--neon-magenta)] hover:text-[var(--neon-magenta)] transition-colors">
+                <ChevronRight size={24} />
+              </button>
+            </div>
           </div>
         </section>
 
@@ -373,41 +511,120 @@ const App = () => {
           {!isLaunched ? (
             <motion.div
               initial={{ scale: 0.9, opacity: 0 }} whileInView={{ scale: 1, opacity: 1 }}
-              className="w-full max-w-3xl text-center border border-red-500/30 p-12 bg-red-950/10 backdrop-blur-md relative overflow-hidden"
+              className="w-full max-w-5xl mx-auto text-center border border-red-500/30 p-8 md:p-16 bg-red-950/10 backdrop-blur-md relative overflow-hidden"
             >
-              <Lock size={48} className="mx-auto mb-6 text-red-500" />
-              <h3 className="text-2xl font-mono text-red-500 mb-4 tracking-widest uppercase">CLASSIFIED INFRASTRUCTURE</h3>
-              <p className="text-[var(--text-muted)] mb-12 font-mono text-sm leading-relaxed">
-                Problem statements are securely encrypted. Decryption key will be generated when the countdown reaches <span className="text-red-400 font-bold drop-shadow-[0_0_5px_rgba(255,0,0,0.8)]">T-ZERO</span>.
+              <Lock size={64} className="mx-auto mb-8 text-red-500 drop-shadow-[0_0_15px_rgba(239,68,68,0.5)]" />
+              <h3 className="text-3xl md:text-4xl font-mono text-red-500 mb-6 tracking-widest uppercase font-black">CLASSIFIED INFRASTRUCTURE</h3>
+              <p className="text-[var(--text-muted)] mb-16 font-mono text-sm md:text-lg max-w-2xl mx-auto leading-relaxed">
+                Problem statements are securely encrypted at the core level. Decryption key will be generated when the countdown reaches <span className="text-red-400 font-bold drop-shadow-[0_0_5px_rgba(255,0,0,0.8)]">T-ZERO</span>.
               </p>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
                 {[1, 2, 3, 4].map((num) => (
-                  <div key={num} className="border-l-2 border-red-500/50 pl-4 text-left">
-                    <span className="font-mono text-xs opacity-50 block mb-1">THEME 0{num}</span>
-                    <span className="font-mono text-red-400 tracking-widest text-sm flex items-center">
-                      <span className="w-2 h-2 bg-red-500 animate-pulse mr-2"></span>
-                      ENCRYPTED
+                  <div key={num} className="border border-red-500/20 bg-red-500/5 p-8 text-left relative group">
+                    <div className="absolute top-0 left-0 w-2 h-full bg-red-500/30 group-hover:bg-red-500 transition-colors"></div>
+                    <span className="font-mono text-xs opacity-50 block mb-2">THEME 0{num}</span>
+                    <span className="font-mono text-red-400 tracking-[0.2em] text-lg flex items-center font-bold">
+                      <span className="w-3 h-3 bg-red-500 animate-[pulse_1s_infinite] mr-3"></span>
+                      ENCRYPTED_DATA
                     </span>
+                    <div className="mt-4 h-1 w-full bg-white/5 relative overflow-hidden">
+                      <motion.div
+                        animate={{ x: ['-100%', '100%'] }}
+                        transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+                        className="absolute inset-0 bg-red-500/20"
+                      />
+                    </div>
                   </div>
                 ))}
               </div>
             </motion.div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-12 w-full max-w-5xl justify-center">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 w-full max-w-6xl mx-auto px-6">
               {THEMES.map((theme, idx) => (
                 <motion.div
                   key={theme.id}
-                  initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} transition={{ delay: idx * 0.1 }}
-                  className="group relative border-t border-white/10 pt-6 hover:border-[var(--neon-purple)] transition-colors duration-500"
+                  initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: idx * 0.1 }}
+                  className="group relative border border-white/10 bg-black/40 p-8 md:p-12 hover:border-[var(--neon-purple)] transition-all duration-500 overflow-hidden"
                 >
-                  <span className="font-mono text-[var(--neon-purple)] tracking-[0.2em] mb-4 block text-sm">THEME {theme.id}</span>
-                  <h3 className="text-2xl font-bold tracking-wider mb-4 uppercase text-white group-hover:text-[var(--neon-purple)] transition-colors">{theme.title}</h3>
-                  <p className="text-[var(--text-muted)] font-light leading-relaxed">{theme.desc}</p>
+                  <div className="absolute top-0 left-0 w-1 h-full bg-[var(--neon-purple)] opacity-30 group-hover:opacity-100 transition-opacity"></div>
+                  <span className="font-mono text-[var(--neon-purple)] tracking-[0.3em] mb-6 block text-xs md:text-sm border-b border-[var(--neon-purple)]/20 pb-2 flex justify-between items-center">
+                    <span>SECTOR_{theme.id}</span>
+                    <Code size={14} className="opacity-50" />
+                  </span>
+                  <h3 className="text-2xl md:text-3xl font-black tracking-wider mb-6 uppercase text-white group-hover:text-[var(--neon-purple)] transition-colors leading-tight">
+                    {theme.title}
+                  </h3>
+                  <p className="text-sm md:text-lg text-[var(--text-muted)] font-light leading-relaxed mb-8">
+                    {theme.desc}
+                  </p>
+                  <div className="pt-6 border-t border-white/5 flex gap-4">
+                    <span className="text-[10px] font-mono text-white/30 uppercase tracking-widest">Priority: HIGH</span>
+                    <span className="text-[10px] font-mono text-white/30 uppercase tracking-widest">Status: DEPLOYED</span>
+                  </div>
                 </motion.div>
               ))}
             </div>
           )}
+        </section>
+
+        {/* Resources Section */}
+        <section id="resources" className="section py-32 bg-gradient-to-b from-transparent via-blue-950/10 to-transparent">
+          <motion.h2
+            initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}
+            className="text-2xl md:text-4xl mono tracking-[0.3em] mb-12 text-center"
+          >
+            SYSTEM <span className="text-[var(--neon-blue)]">RESOURCES</span>
+          </motion.h2>
+
+          <div className="w-full max-w-4xl mx-auto px-6 mb-16">
+            <div className="border border-[var(--neon-blue)]/30 bg-[var(--neon-blue)]/5 p-6 rounded-none relative overflow-hidden">
+              <div className="absolute top-0 left-0 w-2 h-full bg-[var(--neon-blue)]"></div>
+              <p className="text-xs md:text-sm font-mono text-[var(--neon-blue)] tracking-widest uppercase mb-2">
+                [DISCLAIMER]
+              </p>
+              <p className="text-[var(--text-muted)] text-sm leading-relaxed">
+                The organizing committee does not officially promote or endorse these external resources. These are provided strictly for technical assistance and to facilitate your development workflow.
+                <span className="block mt-4 text-white/50 italic font-mono text-xs">
+                  Tip: You can also use LLMs like ChatGPT or Claude to help you structure your project prompts effectively.
+                </span>
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full max-w-6xl mx-auto px-6">
+            {RESOURCES.map((res, idx) => (
+              <motion.a
+                key={idx}
+                href={res.link}
+                target="_blank"
+                rel="noreferrer"
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: idx * 0.1 }}
+                className="group border border-white/10 bg-black/40 p-6 flex flex-col justify-between hover:border-[var(--neon-blue)] transition-all"
+              >
+                <div>
+                  <div className="flex justify-between items-start mb-4">
+                    <span className="text-[var(--neon-blue)] opacity-50 font-mono text-[10px] tracking-widest uppercase">
+                      TYPE: {res.type}
+                    </span>
+                    <ArrowUpRight size={16} className="text-[var(--text-muted)] group-hover:text-[var(--neon-blue)] transition-colors" />
+                  </div>
+                  <h4 className="text-lg font-bold text-white mb-2 tracking-wide group-hover:text-[var(--neon-blue)] transition-colors">
+                    {res.title}
+                  </h4>
+                  <p className="text-[var(--text-muted)] text-xs leading-relaxed font-light">
+                    {res.desc}
+                  </p>
+                </div>
+                <div className="mt-6 font-mono text-[10px] tracking-widest text-[var(--neon-blue)] uppercase border-t border-white/5 pt-4">
+                  ACCESS SYSTEM →
+                </div>
+              </motion.a>
+            ))}
+          </div>
         </section>
 
         {/* FAQ Section */}
@@ -419,17 +636,37 @@ const App = () => {
             F.A.Q <span className="text-[var(--neon-blue)]">DATABANKS</span>
           </motion.h2>
 
-          <div className="w-full max-w-4xl mx-auto space-y-6">
-            {FAQS.map((faq, idx) => (
-              <motion.div
-                key={idx}
-                initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: idx * 0.1 }}
-                className="border border-white/10 bg-black/30 p-6 group hover:border-[var(--neon-blue)] transition-colors"
-              >
-                <h4 className="text-lg font-bold font-mono text-white mb-3 tracking-wide group-hover:text-[var(--neon-blue)]"><span className="text-[var(--neon-blue)] mr-2">Q.</span>{faq.q}</h4>
-                <p className="text-[var(--text-muted)] font-light pl-6 border-l border-white/10 leading-relaxed"><span className="font-mono opacity-50 mr-2">A.</span>{faq.a}</p>
-              </motion.div>
-            ))}
+          <div className="w-full max-w-5xl mx-auto px-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 min-h-[300px]">
+              <AnimatePresence mode="wait">
+                {FAQS.slice(faqIndex, faqIndex + 4).map((faq, idx) => (
+                  <motion.div
+                    key={faqIndex + idx}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{ duration: 0.2, delay: idx * 0.05 }}
+                    className="border border-white/10 bg-black/30 p-6 group hover:border-[var(--neon-blue)] transition-colors backdrop-blur-sm"
+                  >
+                    <h4 className="text-base md:text-lg font-bold font-mono text-white mb-3 tracking-wide group-hover:text-[var(--neon-blue)]">
+                      <span className="text-[var(--neon-blue)] mr-2">Q.</span>{faq.q}
+                    </h4>
+                    <p className="text-sm md:text-base text-[var(--text-muted)] font-light pl-6 border-l border-white/10 leading-relaxed">
+                      <span className="font-mono opacity-50 mr-2">A.</span>{faq.a}
+                    </p>
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            </div>
+
+            <div className="flex justify-center gap-8 mt-16">
+              <button onClick={prevFaq} className="p-3 border border-white/10 rounded-full hover:border-[var(--neon-blue)] hover:text-[var(--neon-blue)] transition-colors">
+                <ChevronLeft size={24} />
+              </button>
+              <button onClick={nextFaq} className="p-3 border border-white/10 rounded-full hover:border-[var(--neon-blue)] hover:text-[var(--neon-blue)] transition-colors">
+                <ChevronRight size={24} />
+              </button>
+            </div>
           </div>
         </section>
 
@@ -442,19 +679,19 @@ const App = () => {
             REWARD <span className="text-[var(--neon-green)]">PROTOCOL</span>
           </motion.h2>
 
-          <div className="flex flex-col space-y-16 w-full max-w-4xl mx-auto px-4">
+          <div className="flex flex-col space-y-12 md:space-y-16 w-full max-w-4xl mx-auto px-6">
 
             <motion.div
               initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}
-              className="flex justify-between items-end border-b border-white/10 pb-4 relative group"
+              className="flex flex-col md:flex-row justify-between items-start md:items-end border-b border-white/10 pb-6 md:pb-4 relative group gap-4 md:gap-0"
             >
               <div className="absolute bottom-0 left-0 w-0 h-[1px] bg-gradient-to-r from-[var(--neon-green)] to-transparent transition-all duration-[1s] group-hover:w-full"></div>
               <div>
-                <span className="font-mono text-[var(--neon-green)] text-sm tracking-[0.3em] block mb-2">01 / HIGHEST HONOR</span>
-                <h3 className="text-4xl md:text-6xl font-black uppercase tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-white to-[var(--text-muted)]">CHAMPION</h3>
+                <span className="font-mono text-[var(--neon-green)] text-xs md:text-sm tracking-[0.3em] block mb-2 uppercase">01 / HIGHEST HONOR</span>
+                <h3 className="text-3xl sm:text-4xl md:text-6xl font-black uppercase tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-white to-[var(--text-muted)]">CHAMPION</h3>
               </div>
-              <div className="text-right flex-shrink-0">
-                <span className="font-mono text-white text-sm md:text-base leading-loose max-w-[200px] block opacity-80 uppercase tracking-wider">
+              <div className="text-left md:text-right flex-shrink-0">
+                <span className="font-mono text-[var(--text-muted)] text-xs md:text-base leading-relaxed max-w-[200px] block opacity-80 uppercase tracking-widest">
                   Cash Prize<br />Certificate<br />Trophy & Goodies
                 </span>
               </div>
@@ -462,15 +699,15 @@ const App = () => {
 
             <motion.div
               initial={{ opacity: 0, x: 30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}
-              className="flex justify-between items-end border-b border-white/10 pb-4 relative group"
+              className="flex flex-col md:flex-row justify-between items-start md:items-end border-b border-white/10 pb-6 md:pb-4 relative group gap-4 md:gap-0"
             >
               <div className="absolute bottom-0 left-0 w-0 h-[1px] bg-gradient-to-r from-[var(--neon-blue)] to-transparent transition-all duration-[1s] group-hover:w-full"></div>
               <div>
-                <span className="font-mono text-[var(--neon-blue)] text-sm tracking-[0.3em] block mb-2">02 / EXCEPTIONAL</span>
-                <h3 className="text-3xl md:text-5xl font-black uppercase tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-white to-[var(--text-muted)]">RUNNER UP</h3>
+                <span className="font-mono text-[var(--neon-blue)] text-xs md:text-sm tracking-[0.3em] block mb-2 uppercase">02 / EXCEPTIONAL</span>
+                <h3 className="text-2xl sm:text-3xl md:text-5xl font-black uppercase tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-white to-[var(--text-muted)]">RUNNER UP</h3>
               </div>
-              <div className="text-right flex-shrink-0">
-                <span className="font-mono text-white text-sm md:text-base leading-loose max-w-[200px] block opacity-80 uppercase tracking-wider">
+              <div className="text-left md:text-right flex-shrink-0">
+                <span className="font-mono text-[var(--text-muted)] text-xs md:text-base leading-relaxed max-w-[200px] block opacity-80 uppercase tracking-widest">
                   Cash Prize<br />Certificate<br />Trophy & Goodies
                 </span>
               </div>
@@ -478,16 +715,16 @@ const App = () => {
 
             <motion.div
               initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}
-              className="flex justify-between items-end border-b border-white/10 pb-4 relative group"
+              className="flex flex-col md:flex-row justify-between items-start md:items-end border-b border-white/10 pb-6 md:pb-4 relative group gap-4 md:gap-0"
             >
               <div className="absolute bottom-0 left-0 w-0 h-[1px] bg-gradient-to-r from-white/50 to-transparent transition-all duration-[1s] group-hover:w-full"></div>
               <div>
-                <span className="font-mono text-white/50 text-sm tracking-[0.3em] block mb-2">03 / SPECIAL</span>
-                <h3 className="text-2xl md:text-4xl font-black uppercase tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-white to-[var(--text-muted)]">RECOGNITION</h3>
+                <span className="font-mono text-white/50 text-xs md:text-sm tracking-[0.3em] block mb-2 uppercase">03 / SPECIAL</span>
+                <h3 className="text-xl sm:text-2xl md:text-4xl font-black uppercase tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-white to-[var(--text-muted)]">RECOGNITION</h3>
               </div>
-              <div className="text-right flex-shrink-0">
-                <span className="font-mono text-white text-sm md:text-base leading-loose max-w-[200px] block opacity-80 uppercase tracking-wider">
-                  Special Awards<br />Innovation Grant<br />Honorary Mentions
+              <div className="text-left md:text-right flex-shrink-0">
+                <span className="font-mono text-[var(--text-muted)] text-xs md:text-base leading-relaxed max-w-[200px] block opacity-80 uppercase tracking-widest">
+                  Special Awards<br />Goodies<br />Honorary Mentions
                 </span>
               </div>
             </motion.div>
@@ -496,15 +733,15 @@ const App = () => {
         </section>
 
         {/* Mega Footer */}
-        <footer className="border-t border-white/10 bg-[#050508] relative z-20 pt-20 pb-10">
-          <div className="max-w-7xl mx-auto px-8 grid grid-cols-1 md:grid-cols-3 gap-16 mb-20 relative">
+        <footer className="border-t border-white/10 bg-[#050508] relative z-20 pt-20 pb-10 px-6">
+          <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-16 mb-20 relative">
 
             <div className="flex flex-col items-start">
               <div className="flex items-center gap-4 mb-6">
-                <img src="/hexclan_logo.jpg" alt="Hex Clan" className="w-16 h-16 rounded-lg border border-[var(--neon-green)] shadow-[0_0_15px_rgba(0,255,200,0.2)] object-cover" />
+                <img src="/hexclan_logo.jpg" alt="Hex Clan" className="w-12 h-12 md:w-16 md:h-16 rounded-lg border border-[var(--neon-green)] shadow-[0_0_15px_rgba(0,255,200,0.2)] object-cover" />
                 <div>
-                  <h3 className="font-mono text-xl text-white tracking-widest font-bold">HEX CLAN</h3>
-                  <p className="text-[var(--neon-green)] font-mono text-xs tracking-[0.2em] uppercase">Organizing Committee</p>
+                  <h3 className="font-mono text-lg md:text-xl text-white tracking-widest font-bold uppercase">HEX CLAN</h3>
+                  <p className="text-[var(--neon-green)] font-mono text-[10px] md:text-xs tracking-[0.2em] uppercase">Organizing Committee</p>
                 </div>
               </div>
               <p className="text-[var(--text-muted)] text-sm leading-relaxed max-w-xs mb-8">
@@ -517,35 +754,44 @@ const App = () => {
               >
                 REGISTER SYSTEM <ArrowUpRight size={16} className="ml-2" />
               </a>
+
+              <div className="flex gap-6 mt-8">
+                <a href="https://www.linkedin.com/company/hexclan/" target="_blank" rel="noreferrer" className="text-[var(--text-muted)] hover:text-[var(--neon-blue)] transition-all duration-300 hover:scale-110">
+                  <Linkedin size={20} />
+                </a>
+                <a href="https://www.instagram.com/hexclan.liet?igsh=N3VxaHoxMG44MWxt" target="_blank" rel="noreferrer" className="text-[var(--text-muted)] hover:text-[var(--neon-magenta)] transition-all duration-300 hover:scale-110">
+                  <Instagram size={20} />
+                </a>
+              </div>
             </div>
 
             <div>
-              <h4 className="font-mono text-white tracking-widest mb-6 border-b border-white/10 pb-2">STUDENT COORDINATORS</h4>
-              <ul className="space-y-4 font-mono text-sm">
+              <h4 className="font-mono text-white tracking-widest mb-6 border-b border-white/10 pb-2 text-sm md:text-base uppercase">STUDENT COORDINATORS</h4>
+              <ul className="space-y-4 font-mono text-xs md:text-sm">
                 <li className="flex flex-col gap-1">
-                  <span className="text-white">Akalp Mishra</span>
+                  <span className="text-white uppercase">Akalp Mishra</span>
                   <a href="tel:+919354945823" className="text-[var(--text-muted)] hover:text-[var(--neon-blue)] transition-colors">Tel: +91 9354945823</a>
                 </li>
                 <li className="flex flex-col gap-1">
-                  <span className="text-white">Vanshika Chauhan</span>
+                  <span className="text-white uppercase">Vanshika Chauhan</span>
                   <a href="tel:+916397513064" className="text-[var(--text-muted)] hover:text-[var(--neon-blue)] transition-colors">Tel: +91 6397513064</a>
                 </li>
                 <li className="flex flex-col gap-1">
-                  <span className="text-white">Prashant Mishra</span>
+                  <span className="text-white uppercase">Prashant Mishra</span>
                   <a href="tel:+916306995599" className="text-[var(--text-muted)] hover:text-[var(--neon-blue)] transition-colors">Tel: +91 63069 95599</a>
                 </li>
               </ul>
             </div>
 
             <div>
-              <h4 className="font-mono text-white tracking-widest mb-6 border-b border-white/10 pb-2">SYSTEM LINKS</h4>
-              <ul className="space-y-4 font-mono text-sm">
-                <li><a href="#hero" className="text-[var(--text-muted)] hover:text-white transition-colors">Initialize (Top)</a></li>
-                <li><a href="#timeline" className="text-[var(--text-muted)] hover:text-white transition-colors">Event Timeline</a></li>
-                <li><a href="#themes" className="text-[var(--text-muted)] hover:text-white transition-colors">Problem Themes</a></li>
-                <li><a href="#judging" className="text-[var(--text-muted)] hover:text-white transition-colors">Judging Array</a></li>
+              <h4 className="font-mono text-white tracking-widest mb-6 border-b border-white/10 pb-2 text-sm md:text-base uppercase">SYSTEM LINKS</h4>
+              <ul className="space-y-4 font-mono text-xs md:text-sm">
+                <li><a href="#hero" className="text-[var(--text-muted)] hover:text-white transition-colors uppercase">Initialize (Top)</a></li>
+                <li><a href="#timeline" className="text-[var(--text-muted)] hover:text-white transition-colors uppercase">Event Timeline</a></li>
+                <li><a href="#themes" className="text-[var(--text-muted)] hover:text-white transition-colors uppercase">Problem Themes</a></li>
+                <li><a href="#judging" className="text-[var(--text-muted)] hover:text-white transition-colors uppercase">Judging Array</a></li>
                 <li>
-                  <a href="https://antraal-4-0.vercel.app/" target="_blank" rel="noreferrer" className="text-[var(--neon-magenta)] hover:text-white transition-colors flex items-center">
+                  <a href="https://antraal-4-0.vercel.app/" target="_blank" rel="noreferrer" className="text-[var(--neon-magenta)] hover:text-white transition-colors flex items-center uppercase">
                     Antraal 4.0 Main Fest <ArrowUpRight size={14} className="ml-1" />
                   </a>
                 </li>
