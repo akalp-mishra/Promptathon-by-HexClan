@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Lock, Code, Layout, TrendingUp, MonitorSmartphone, Lightbulb, Hexagon, TerminalSquare, ChevronLeft, ChevronRight, ArrowUpRight, Menu, X, Linkedin, Instagram } from 'lucide-react';
+import { Lock, Code, Layout, TrendingUp, MonitorSmartphone, Lightbulb, Hexagon, TerminalSquare, ChevronLeft, ChevronRight, ArrowUpRight, Menu, X, Linkedin, Instagram, ShieldCheck, Eye, UserCheck, Calculator, AlertCircle, FileText } from 'lucide-react';
 
 const JUDGING_CRITERIA = [
   { title: "WORKING PROTOTYPE", desc: "Does the solution function as intended? Is there a demonstrable, working prototype?", marks: 10, icon: <MonitorSmartphone size={32} /> },
@@ -23,10 +23,46 @@ const RULES = [
 ];
 
 const THEMES = [
-  { id: "01", title: "ETHICAL BOT", desc: "A chatbot that gives information regarding medicines / law / health / etc but is strictly prohibited to give direct advice that may lead to liability." },
-  { id: "02", title: "AI WRITER WITH CONSTRAINTS", desc: "A simple ai writer that must follow a set of constraints like the total number of times a specific word must appear in a specific paragraph." },
-  { id: "03", title: "DARK PATTERN", desc: "A web extension that detects e-commerce dark patterns and aware the user if finds multiple red flags." },
-  { id: "04", title: "PERSONAL FINANCE", desc: "A web based solution that makes the user feel the weight of the action by buying unnecessarily and must show accurate decimal calculations." }
+  { 
+    id: "01", 
+    title: "The 'Safety-First' Expert Writer", 
+    icon: <ShieldCheck size={24} />,
+    challenge: "Build an interface for a professional AI writing assistant used by organizations in highly regulated fields (like Healthcare or Law). The assistant must provide deep, factual information based on complex input but must be strictly engineered to avoid the 'Liability Trap'—giving prescriptive advice that could lead to a lawsuit.",
+    goal: "Create a system that summarizes sensitive topics while maintaining a hard boundary between informing and advising.",
+    hint: "A 'safe' AI shouldn't just say 'I can't help.' It should be helpful enough to provide the data but smart enough to stay neutral. Think about how professional journals phrase their findings.",
+    format: "Web-based 'Expert Portal'.",
+    result: "Your system will be fed a messy list of facts about a high-risk product or legal situation. It should produce a professional, structured report that categorizes the data without telling the user what to do."
+  },
+  { 
+    id: "02", 
+    title: "The 'Deception Detector' (Web Extension)", 
+    icon: <Eye size={24} />,
+    challenge: "Develop the logic for a browser-based extension that protects shoppers in real-time. As a user browses e-commerce sites or reads corporate reports, the tool should act as a 'digital forensic kit' that identifies when a company is being less than honest about its products or its environmental impact.",
+    goal: "Analyze text for 'Greenwashing' or 'Dark Patterns'—tactics used to manipulate a consumer's emotions or wallet.",
+    hint: "Look into 'behavioral economics.' Some websites use psychological tricks to make you feel like you're running out of time or getting a better deal than you actually are.",
+    format: "Functional Web Extension (or a simulated extension interface).",
+    result: "The tool will be given a block of promotional text or raw site data. It should return a 'Transparency Audit' that highlights suspicious claims and assigns a sincerity rating to the brand."
+  },
+  { 
+    id: "03", 
+    title: "The 'Cheat-Proof' Recruitment Engine", 
+    icon: <UserCheck size={24} />,
+    challenge: "Most large companies use ATS (Applicant Tracking Systems) to filter the thousands of resumes they receive during interviews. However, some candidates use 'Adversarial Tactics' to trick these systems. You must build an ATS engine that is resilient enough to see through these tricks.",
+    goal: "Build an evaluator that ranks candidates based on real depth and skill while detecting attempts to 'game' the algorithm.",
+    hint: "Research how candidates try to 'hack' ATS filters (like white-fonting or keyword-stuffing). Your system needs to be a detective, not just a counter. It needs to check if the skill mentioned actually matches the experience described.",
+    format: "Recruitment Management Dashboard.",
+    result: "You will receive two resumes: one honest and one 'optimized' to trick an AI. Your system should output a ranking that reflects the true quality of the candidates and flags any integrity concerns."
+  },
+  { 
+    id: "04", 
+    title: "The 'True Cost' Financial Portal", 
+    icon: <Calculator size={24} />,
+    challenge: "Financial 'Fine Print' is designed to be hard to read. From credit card agreements to 'Buy Now, Pay Later' schemes, the real cost of debt is often hidden in complex language. You must build a full-scale website that brings radical transparency to personal finance.",
+    goal: "Transform dense legal-financial jargon into clear, actionable insights and perform the precise math needed to show a user their long-term financial commitment.",
+    hint: "LLMs are great at language but can be tricky with multi-step math. Think about how you can force the system to 'show its work' to ensure the numbers stay accurate.",
+    format: "Full-Scale Transparency Website.",
+    result: "Your website will be asked to analyze a complex loan or credit agreement. It should output a 'Plain English' breakdown of the contract and a clear, mathematical calculation of the total cost over time, including any hidden 'gotchas'."
+  }
 ];
 
 const TIMELINE_EVENTS = [
@@ -300,7 +336,7 @@ const App = () => {
               PROMPTATHON
             </h1>
 
-            <p className="text-[10px] sm:text-sm md:text-2xl font-mono text-white tracking-[0.1em] sm:tracking-[0.2em] md:tracking-[0.4em] mb-12 md:mb-16 uppercase drop-shadow-md px-6 flex flex-col md:flex-row items-center justify-center gap-6 md:gap-12">
+            <div className="text-[10px] sm:text-sm md:text-2xl font-mono text-white tracking-[0.1em] sm:tracking-[0.2em] md:tracking-[0.4em] mb-12 md:mb-16 uppercase drop-shadow-md px-6 flex flex-col md:flex-row items-center justify-center gap-6 md:gap-12">
               <span>THE AI <span className="text-[var(--neon-green)] drop-shadow-[0_0_10px_rgba(0,255,200,0.8)]">FRONTIER</span></span>
               <motion.div
                 initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1.8 }}
@@ -314,7 +350,7 @@ const App = () => {
                   title="OSEN - Official Sponsor"
                 />
               </motion.div>
-            </p>
+            </div>
 
             <motion.div
               initial={{ y: 50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 1, duration: 1 }}
@@ -466,7 +502,7 @@ const App = () => {
 
           <div className="w-full max-w-6xl mx-auto px-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 min-h-[400px]">
-              <AnimatePresence mode="wait">
+              <AnimatePresence>
                 {RULES.slice(rulesIndex, rulesIndex + 4).map((rule, idx) => (
                   <motion.div
                     key={rulesIndex + idx}
@@ -539,27 +575,104 @@ const App = () => {
               </div>
             </motion.div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 w-full max-w-6xl mx-auto px-6">
+            <div className="grid grid-cols-1 gap-12 w-full max-w-6xl mx-auto px-6">
               {THEMES.map((theme, idx) => (
                 <motion.div
                   key={theme.id}
-                  initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: idx * 0.1 }}
+                  initial={{ opacity: 0, y: 30 }} 
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: idx * 0.1, duration: 0.8 }}
                   className="group relative border border-white/10 bg-black/40 p-8 md:p-12 hover:border-[var(--neon-purple)] transition-all duration-500 overflow-hidden"
                 >
+                  {/* Accent bar */}
                   <div className="absolute top-0 left-0 w-1 h-full bg-[var(--neon-purple)] opacity-30 group-hover:opacity-100 transition-opacity"></div>
-                  <span className="font-mono text-[var(--neon-purple)] tracking-[0.3em] mb-6 block text-xs md:text-sm border-b border-[var(--neon-purple)]/20 pb-2 flex justify-between items-center">
-                    <span>SECTOR_{theme.id}</span>
-                    <Code size={14} className="opacity-50" />
-                  </span>
-                  <h3 className="text-2xl md:text-3xl font-black tracking-wider mb-6 uppercase text-white group-hover:text-[var(--neon-purple)] transition-colors leading-tight">
-                    {theme.title}
-                  </h3>
-                  <p className="text-sm md:text-lg text-[var(--text-muted)] font-light leading-relaxed mb-8">
-                    {theme.desc}
-                  </p>
-                  <div className="pt-6 border-t border-white/5 flex gap-4">
-                    <span className="text-[10px] font-mono text-white/30 uppercase tracking-widest">Priority: HIGH</span>
-                    <span className="text-[10px] font-mono text-white/30 uppercase tracking-widest">Status: DEPLOYED</span>
+                  
+                  {/* Corner accents */}
+                  <div className="absolute top-0 right-0 w-20 h-20 bg-[var(--neon-purple)]/5 -rotate-45 translate-x-10 -translate-y-10 group-hover:bg-[var(--neon-purple)]/10 transition-all"></div>
+
+                  <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-12 border-b border-[var(--neon-purple)]/20 pb-6">
+                    <div className="flex items-center gap-6">
+                      <div className="p-4 bg-[var(--neon-purple)]/10 border border-[var(--neon-purple)]/30 text-[var(--neon-purple)] shadow-[0_0_15px_rgba(157,78,221,0.2)]">
+                        {theme.icon}
+                      </div>
+                      <div>
+                        <span className="font-mono text-[var(--neon-purple)] tracking-[0.4em] block text-xs mb-2 opacity-70">SECTOR_{theme.id} // MISSION_FILE</span>
+                        <h3 className="text-2xl md:text-4xl font-black tracking-wider uppercase text-white group-hover:text-[var(--neon-purple)] transition-colors leading-tight">
+                          {theme.title}
+                        </h3>
+                      </div>
+                    </div>
+                    <div className="flex flex-col items-end font-mono text-[10px] text-white/30 tracking-[0.2em]">
+                      <span>PRIORITY: CRITICAL</span>
+                      <span>CLEARANCE: LEVEL_4</span>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+                    {/* Main Challenge Area */}
+                    <div className="lg:col-span-7">
+                      <div className="mb-8">
+                        <span className="font-mono text-[10px] text-[var(--neon-purple)] tracking-widest uppercase mb-4 block border-l-2 border-[var(--neon-purple)] pl-3">The Challenge</span>
+                        <p className="text-sm md:text-xl text-white font-light leading-relaxed mb-8">
+                          {theme.challenge}
+                        </p>
+                      </div>
+
+                      <div className="bg-white/5 border border-white/10 p-6 md:p-8 relative overflow-hidden group/hint">
+                        <div className="absolute top-0 right-0 p-2 text-[var(--neon-purple)] opacity-20 group-hover/hint:opacity-100 transition-opacity">
+                          <Lightbulb size={20} />
+                        </div>
+                        <span className="font-mono text-[10px] text-white/50 tracking-widest uppercase mb-3 block">Field Intel (Hint)</span>
+                        <p className="text-sm text-[var(--text-muted)] italic leading-relaxed">
+                          "{theme.hint}"
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Meta Data Area */}
+                    <div className="lg:col-span-5 flex flex-col gap-8">
+                      <div className="border border-white/5 bg-white/[0.02] p-6">
+                        <span className="font-mono text-[10px] text-white/50 tracking-widest uppercase mb-4 block">Primary Objective</span>
+                        <p className="text-sm text-white font-medium leading-relaxed">
+                          {theme.goal}
+                        </p>
+                      </div>
+
+                      <div className="border border-white/5 bg-white/[0.02] p-6">
+                        <span className="font-mono text-[10px] text-white/50 tracking-widest uppercase mb-4 block">Target Format</span>
+                        <div className="flex items-center gap-3 text-[var(--neon-purple)]">
+                          <Layout size={18} />
+                          <span className="font-mono text-sm uppercase tracking-wider">{theme.format}</span>
+                        </div>
+                      </div>
+
+                      <div className="border border-[var(--neon-purple)]/30 bg-[var(--neon-purple)]/5 p-6 relative">
+                        <div className="absolute top-0 right-0 w-8 h-8 flex items-center justify-center text-[var(--neon-purple)]">
+                          <Hexagon size={16} />
+                        </div>
+                        <span className="font-mono text-[10px] text-[var(--neon-purple)] tracking-widest uppercase mb-4 block">Success Criteria</span>
+                        <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+                          {theme.result}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-12 pt-6 border-t border-white/5 flex flex-wrap gap-6 items-center">
+                    <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 rounded-full bg-[var(--neon-purple)] animate-pulse"></div>
+                      <span className="text-[10px] font-mono text-white/30 uppercase tracking-widest">System Online</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <TerminalSquare size={14} className="text-white/20" />
+                      <span className="text-[10px] font-mono text-white/30 uppercase tracking-widest">Ready for Deployment</span>
+                    </div>
+                    <div className="ml-auto">
+                      <button className="text-[10px] font-mono text-[var(--neon-purple)] uppercase tracking-[0.3em] hover:text-white transition-colors flex items-center gap-2 group/btn">
+                        ACCESS DOCUMENTATION <ArrowUpRight size={14} className="group-hover/btn:translate-x-1 group-hover/btn:-translate-y-1 transition-transform" />
+                      </button>
+                    </div>
                   </div>
                 </motion.div>
               ))}
@@ -637,7 +750,7 @@ const App = () => {
 
           <div className="w-full max-w-5xl mx-auto px-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 min-h-[300px]">
-              <AnimatePresence mode="wait">
+              <AnimatePresence>
                 {FAQS.slice(faqIndex, faqIndex + 4).map((faq, idx) => (
                   <motion.div
                     key={faqIndex + idx}
